@@ -291,6 +291,24 @@ void reparent(struct proc *p) {
   }
 }
 
+// Convert process state to a readable string.传入进程状态，返回对应的文字
+static char *lab2_proc_state_name(enum procstate state) {
+  switch (state) {
+    case UNUSED:
+      return "unused";
+    case SLEEPING:
+      return "sleep";
+    case RUNNABLE:
+      return "runnable";
+    case RUNNING:
+      return "run";
+    case ZOMBIE:
+      return "zombie";
+    default:
+      return "unknown";
+  }
+}
+
 // Exit the current process.  Does not return.
 // An exited process remains in the zombie state
 // until its parent calls wait().
@@ -338,6 +356,33 @@ void exit(int status) {
 
   acquire(&p->lock);
 
+  // Lab2 Task 1: print parent process information.
+  exit_info("proc %d exit, parent pid %d, name %s, state %s\n", p->pid, original_parent->pid, original_parent->name,
+            lab2_proc_state_name(original_parent->state));
+
+  // Lab2 Task 1: print child process information.
+
+  // Lab2 Task 1: print child process information.
+  int child_num = 0;
+
+  for (struct proc *child = proc; child < &proc[NPROC]; child++) {
+    // First check whether this process is our child.
+    // Do not lock unrelated processes.
+    if (child->parent != p) continue;
+
+    acquire(&child->lock);
+
+    // Recheck and print the child information.
+    if (child->parent == p && child->state != UNUSED) {
+      exit_info("proc %d exit, child %d, pid %d, name %s, state %s\n", p->pid, child_num, child->pid, child->name,
+                lab2_proc_state_name(child->state));
+
+      child_num++;
+    }
+
+    release(&child->lock);
+  }
+
   // Give any children to init.
   reparent(p);
 
@@ -356,7 +401,7 @@ void exit(int status) {
 
 // Wait for a child process to exit and return its pid.
 // Return -1 if this process has no children.
-int wait(uint64 addr) {
+int wait(uint64 addr, int flags) {
   struct proc *np;
   int havekids, pid;
   struct proc *p = myproc();
@@ -396,6 +441,12 @@ int wait(uint64 addr) {
 
     // No point waiting if we don't have any children.
     if (!havekids || p->killed) {
+      release(&p->lock);
+      return -1;
+    }
+
+    // Lab2 Task 2: non-blocking wait.
+    if (flags == 1) {
       release(&p->lock);
       return -1;
     }
