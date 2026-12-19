@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 244" role="img" aria-labelledby="title desc">
+  <title id="title">pingpong：两个进程，两根单向管道</title>
+  <desc id="desc">父进程向 p2c 的写端发送 ping，子进程从读端接收。子进程向 c2p 的写端回复 pong，父进程从读端接收并最终调用 wait(0)。</desc>
+  <defs>
+    <marker id="teal" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1l9 5-9 5" stroke="#7be0ce" stroke-width="2" fill="none"/></marker>
+    <marker id="gold" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1l9 5-9 5" stroke="#ffd085" stroke-width="2" fill="none"/></marker>
+    <style>
+      text {font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+      .head {font-size:22px;fill:#edf4ff;font-weight:650}
+      .op {font:16px Consolas,"Liberation Mono",monospace;fill:#d0ddef}
+      .label {font:18px Consolas,"Liberation Mono",monospace}
+    </style>
+  </defs>
+  <rect width="880" height="244" rx="12" fill="#162439"/>
+  <g fill="#22334c" stroke="#425873">
+    <rect x="26" y="26" width="215" height="156" rx="8"/>
+    <rect x="639" y="26" width="215" height="156" rx="8"/>
+  </g>
+  <g text-anchor="middle">
+    <text class="head" x="133" y="62">父进程</text>
+    <text class="head" x="746" y="62">子进程</text>
+    <text class="op" x="133" y="107">write(p2c[1], …)</text>
+    <text class="op" x="746" y="107">read(p2c[0], …)</text>
+    <text class="op" x="133" y="154">read(c2p[0], …)</text>
+    <text class="op" x="746" y="154">write(c2p[1], …)</text>
+    <text class="label" x="440" y="88" fill="#7be0ce">p2c · "ping"</text>
+    <text class="label" x="440" y="142" fill="#ffd085">c2p · "pong"</text>
+  </g>
+  <path d="M252 101h372" stroke="#7be0ce" stroke-width="2.5" fill="none" marker-end="url(#teal)"/>
+  <path d="M628 152H256" stroke="#ffd085" stroke-width="2.5" fill="none" marker-end="url(#gold)"/>
+  <text x="440" y="218" text-anchor="middle" font-size="17" fill="#cad7e8">两条消息各 4 字节；通信结束后，父进程调用 wait(0) 回收子进程。</text>
+</svg>
